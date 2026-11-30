@@ -262,3 +262,23 @@ button:focus-visible{
   /* wrap instead of clipping: nowrap + a 3-part hint overflows a phone screen */
   #hint{font-size:9.5px;letter-spacing:1.1px;white-space:normal;max-width:88vw;line-height:1.7;}
 }
+
+/* A sighted keyboard user can land on the same text links a screen reader
+   exposes. Reveal the outline while one of its links has focus. */
+#a11y:focus-within {
+  position: fixed !important;
+  inset: 0;
+  z-index: 100;
+  box-sizing: border-box;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: clamp(1rem, 4vw, 3rem);
+  overflow: auto;
+  clip: auto;
+  white-space: normal;
+  background: #100e17;
+  color: #f4e9dd;
+  user-select: text;
+}
+#a11y:focus-within a { color: #f1aa72; }
