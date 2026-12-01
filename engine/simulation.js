@@ -114,18 +114,22 @@ export function hitsBody(x, y){
 }
 // fly a candidate through the frozen field, null if it dies or wanders off.
 // SIM_H must match the live run exactly or the drawn line can't actually be followed.
-function flyPath(x,y,vx,vy,steps,outR,turnTarget){
-  const body = { x, y, vx, vy };
-  const pts = [{ x, y }];
-  let turned = 0, px = x, py = y;
-  for(let i=0;i<steps;i++){
+function flyPath(start, vx, vy, steps, escapeRadius, turnTarget){
+  const body = { x:start.x, y:start.y, vx, vy };
+  const points = [{ x:start.x, y:start.y }];
+  let totalTurn = 0;
+  for(let i = 0; i < steps; i++){
     stepBody(body);
     const { x, y, vx, vy } = body;
-    if(hitsBody(x,y)) return null;
-    if(escaped(x,y,vx,vy,outR)) return null;
-    turned += Math.abs(Math.atan2(py*x-px*y, px*x+py*y));
-    px=x; py=y; pts.push({x:x,y:y});
-    if(turned >= turnTarget) return {pts:pts};
+    if(hitsBody(x, y) || escaped(x, y, vx, vy, escapeRadius)) return null;
+
+    const previous = points[points.length - 1];
+    // Angle between the two positions relative to the sun.
+    const cross = previous.y * x - previous.x * y;
+    const dot = previous.x * x + previous.y * y;
+    totalTurn += Math.abs(Math.atan2(cross, dot));
+    points.push({ x, y });
+    if(totalTurn >= turnTarget) return points;
   }
   return null;
 }
@@ -142,13 +146,13 @@ export function buildCourse(L){
     for(let k=0;k<2500;k++){
       const sp  = vc*(0.45+Math.random()*1.05);
       const ang = inward + (Math.random()-0.5)*1.5;
-      const path = flyPath(start.x,start.y,Math.cos(ang)*sp,Math.sin(ang)*sp,12000,outR,turn);
-      if(path){
+      const points = flyPath(start,Math.cos(ang)*sp,Math.sin(ang)*sp,12000,outR,turn);
+      if(points){
         const gates=[];
-        for(let i=440;i<path.pts.length-80;i+=L.spacing) gates.push({x:path.pts[i].x, y:path.pts[i].y, hit:false});
+        for(let i=440;i<points.length-80;i+=L.spacing) gates.push({x:points[i].x, y:points[i].y, hit:false});
         if(gates.length>=5){
-          let viewR=0; for(const q of path.pts){ const r=Math.hypot(q.x,q.y); if(r>viewR) viewR=r; }
-          return {start:start, pts:path.pts, gates:gates, outR:outR, viewR:viewR,
+          let viewR=0; for(const q of points){ const r=Math.hypot(q.x,q.y); if(r>viewR) viewR=r; }
+          return {start:start, pts:points, gates:gates, outR:outR, viewR:viewR,
                   gateR:L.gate, preview:L.preview};
         }
       }
