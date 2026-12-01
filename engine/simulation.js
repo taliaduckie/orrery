@@ -135,27 +135,41 @@ function flyPath(start, vx, vy, steps, escapeRadius, turnTarget){
 }
 // the line IS a solved launch, so it can always be followed.
 // aim inward: diving through the planets is where the slingshots and the danger are.
-// L is a level spec from game.js: { turn, spacing, gate, preview }
-export function buildCourse(L){
-  let R0=0; for(const p of PLANETS) if(p.a>R0) R0=p.a;
-  R0 *= 1.15;
-  const start={x:0,y:R0}, outR=R0*1.12, vc=Math.sqrt(G*SUN_MASS/R0);
+const COURSE_ATTEMPTS_PER_PASS = 2500;
+const COURSE_MAX_STEPS = 12000;
+const FIRST_GATE_STEP = 440;
+const LAST_GATE_MARGIN = 80;
+const MIN_GATES = 5;
+
+export function buildCourse(level){
+  let outerOrbit = 0;
+  for(const planet of PLANETS) outerOrbit = Math.max(outerOrbit, planet.a);
+  const anchorRadius = outerOrbit * 1.15;
+  const start = { x:0, y:anchorRadius };
+  const outR = anchorRadius * 1.12;
+  const circularSpeed = Math.sqrt(G * SUN_MASS / anchorRadius);
   const inward = Math.atan2(-start.y, -start.x);
-  // second pass drops the turn target: better an easier route than none at all
-  for(const turn of [L.turn, L.turn*0.78]){
-    for(let k=0;k<2500;k++){
-      const sp  = vc*(0.45+Math.random()*1.05);
-      const ang = inward + (Math.random()-0.5)*1.5;
-      const points = flyPath(start,Math.cos(ang)*sp,Math.sin(ang)*sp,12000,outR,turn);
-      if(points){
-        const gates=[];
-        for(let i=440;i<points.length-80;i+=L.spacing) gates.push({x:points[i].x, y:points[i].y, hit:false});
-        if(gates.length>=5){
-          let viewR=0; for(const q of points){ const r=Math.hypot(q.x,q.y); if(r>viewR) viewR=r; }
-          return {start:start, pts:points, gates:gates, outR:outR, viewR:viewR,
-                  gateR:L.gate, preview:L.preview};
-        }
+
+  // Second pass drops the turn target: better an easier route than none at all.
+  for(const turnTarget of [level.turn, level.turn * 0.78]){
+    for(let attempt = 0; attempt < COURSE_ATTEMPTS_PER_PASS; attempt++){
+      const speed = circularSpeed * (0.45 + Math.random() * 1.05);
+      const angle = inward + (Math.random() - 0.5) * 1.5;
+      const vx = Math.cos(angle) * speed;
+      const vy = Math.sin(angle) * speed;
+      const points = flyPath(start, vx, vy, COURSE_MAX_STEPS, outR, turnTarget);
+      if(!points) continue;
+
+      const gates = [];
+      for(let i = FIRST_GATE_STEP; i < points.length - LAST_GATE_MARGIN; i += level.spacing){
+        const { x, y } = points[i];
+        gates.push({ x, y, hit:false });
       }
+      if(gates.length < MIN_GATES) continue;
+
+      let viewR = 0;
+      for(const point of points) viewR = Math.max(viewR, Math.hypot(point.x, point.y));
+      return { start, pts:points, gates, outR, viewR, gateR:level.gate, preview:level.preview };
     }
   }
   return null;   // never found one, fall back to the free sandbox
