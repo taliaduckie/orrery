@@ -63,6 +63,16 @@ export function gravityAt(x,y){
   for(const p of PLANETS){ dx=p.wx-x; dy=p.wy-y; d2=dx*dx+dy*dy+SOFT; inv=G*(p.r*PLANET_MASS)/(d2*Math.sqrt(d2)); ax+=dx*inv; ay+=dy*inv; }
   return {ax:ax, ay:ay};
 }
+// Advance velocity before position (semi-implicit Euler). Mutate the supplied
+// body so hot loops can reuse it; trails and end conditions are caller policy.
+export function stepBody(body, dt = SIM_H){
+  const acceleration = gravityAt(body.x, body.y);
+  body.vx += acceleration.ax * dt;
+  body.vy += acceleration.ay * dt;
+  body.x += body.vx * dt;
+  body.y += body.vy * dt;
+}
+
 // past the boundary and still heading out = gone. no getting dragged back in.
 // has to be directional: the slingshot anchor itself sits outside the last planet.
 export function escaped(x,y,vx,vy,escR){
