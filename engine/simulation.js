@@ -129,12 +129,13 @@ export function buildCourse(L){
 }
 // angry-birds dots: the live prediction for the current pull, same physics as the real run
 export function predictPath(course,vx,vy,steps){
-  let x=course.start.x, y=course.start.y; const out=[];
-  for(let i=0;i<steps;i++){
-    const g=gravityAt(x,y);
-    vx+=g.ax*SIM_H; vy+=g.ay*SIM_H; x+=vx*SIM_H; y+=vy*SIM_H;
-    if(hitsBody(x,y) || escaped(x,y,vx,vy,course.outR)) break;
-    if(i%22===0) out.push({x:x,y:y});
+  const body = { x:course.start.x, y:course.start.y, vx, vy };
+  const dots = [];
+  for(let i = 0; i < steps; i++){
+    stepBody(body);
+    const { x, y, vx, vy } = body;
+    if(hitsBody(x, y) || escaped(x, y, vx, vy, course.outR)) break;
+    if(i % 22 === 0) dots.push({ x, y });
   }
-  return out;
+  return dots;
 }
