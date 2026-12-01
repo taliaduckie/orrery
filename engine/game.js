@@ -7,7 +7,7 @@
    through a static field, so a moving field would make it unfollowable. */
 import { SUN } from './astro.js';
 import { state, target, game } from './state.js';
-import { SIM_H, SIM_SPEED, LAUNCH, gravityAt, hitsBody, escaped, buildCourse } from './simulation.js';
+import { SIM_H, SIM_SPEED, LAUNCH, gravityAt, stepBody, hitsBody, escaped, buildCourse } from './simulation.js';
 import { writeHash, setHint, resetHint, setHintOpacity } from './ui.js';
 
 // harder each time: more looping, tighter rings, less of the path predicted for you
@@ -107,9 +107,7 @@ export function tickGame(dt){
       while(game.comet && game.simAcc >= SIM_H && n < 24){
         game.simAcc -= SIM_H; n++;
         const c = game.comet;
-        const g = gravityAt(c.x, c.y);
-        c.vx += g.ax*SIM_H; c.vy += g.ay*SIM_H;
-        c.x  += c.vx*SIM_H; c.y += c.vy*SIM_H;
+        stepBody(c);
         c.trail.push({x:c.x,y:c.y}); if(c.trail.length>140) c.trail.shift();
         const gt = course.gates[game.gateIdx];
         if(gt && Math.hypot(c.x-gt.x, c.y-gt.y) < course.gateR){ gt.hit = true; game.gateIdx++; }
