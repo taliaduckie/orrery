@@ -56,12 +56,31 @@ export const G=1, SUN_MASS=9e5, PLANET_MASS=2600, LAUNCH=0.5;
 // SOFT is a softening length of ~16 units. planets are r18-31, so close passes really deflect
 export const SOFT=260, SIM_H=1/120, SIM_SPEED=5;   // fixed step, run at 5x so a route is ~7-14s
 
-// one field, used by both the course generator and the live run
-export function gravityAt(x,y){
-  let ax=0, ay=0, dx, dy, d2, inv;
-  dx=-x; dy=-y; d2=dx*dx+dy*dy+SOFT; inv=G*SUN_MASS/(d2*Math.sqrt(d2)); ax+=dx*inv; ay+=dy*inv;
-  for(const p of PLANETS){ dx=p.wx-x; dy=p.wy-y; d2=dx*dx+dy*dy+SOFT; inv=G*(p.r*PLANET_MASS)/(d2*Math.sqrt(d2)); ax+=dx*inv; ay+=dy*inv; }
-  return {ax:ax, ay:ay};
+// Softening keeps the gravity calculation finite even at a body's center.
+function softenedDistanceCubed(dx, dy){
+  const distanceSquared = dx * dx + dy * dy + SOFT;
+  return distanceSquared * Math.sqrt(distanceSquared);
+}
+
+export function gravityAt(x, y){
+  const sunDx = -x;
+  const sunDy = -y;
+  const sunFactor = G * SUN_MASS / softenedDistanceCubed(sunDx, sunDy);
+  // Start with the sun, then add the planets in their existing order.
+  let ax = 0;
+  let ay = 0;
+  ax += sunDx * sunFactor;
+  ay += sunDy * sunFactor;
+
+  for(const planet of PLANETS){
+    const dx = planet.wx - x;
+    const dy = planet.wy - y;
+    const planetMass = planet.r * PLANET_MASS;
+    const planetFactor = G * planetMass / softenedDistanceCubed(dx, dy);
+    ax += dx * planetFactor;
+    ay += dy * planetFactor;
+  }
+  return { ax, ay };
 }
 // Advance velocity before position (semi-implicit Euler). Mutate the supplied
 // body so hot loops can reuse it; trails and end conditions are caller policy.
