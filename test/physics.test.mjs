@@ -11,7 +11,7 @@ import { SUN, PLANETS } from '../engine/astro.js';
 import { state, view, target, game } from '../engine/state.js';
 import { ellipsePos, updateOrbits, updateCamera, G, SUN_MASS, SIM_H, SIM_SPEED,
          gravityAt, escaped, hitsBody, buildCourse, predictPath } from '../engine/simulation.js';
-import { LEVELS, tickGame } from '../engine/game.js';
+import { LEVELS, launchBody, tickGame } from '../engine/game.js';
 
 const near = (a, b, eps, msg) => assert.ok(Math.abs(a - b) <= eps, `${msg}: ${a} vs ${b} (eps ${eps})`);
 const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
@@ -250,5 +250,24 @@ describe('courses: the drawn line is a launch that wins', () => {
     assert.equal(game.winT, 0, 'did not win');
     assert.equal(game.tries, 1, 'failed once: ' + game.runMsg);
     assert.equal(game.gateIdx, 0, 'rings reset after a fail');
+  });
+});
+
+describe('free shoot', () => {
+  beforeEach(() => { resetGame(); resetFocus(); freezeField(); game.freeShoot = true; });
+
+  test('launches opposite the pull and advances by the supplied frame dt', () => {
+    game.aim = { x0:200, y0:120, x1:180, y1:130 };
+    launchBody();
+    const [body] = game.bodies;
+    assert.deepEqual(body, { x:200, y:120, vx:10, vy:-5, trail:[] });
+    const dt = 0.025;
+    const { ax, ay } = gravityAt(body.x, body.y);
+    const vx = 10 + ax*dt;
+    const vy = -5 + ay*dt;
+    const x = 200 + vx*dt;
+    const y = 120 + vy*dt;
+    tickGame(dt);
+    assert.deepEqual(body, { x, y, vx, vy, trail:[{ x, y }] });
   });
 });
