@@ -139,13 +139,20 @@ export function tickGame(dt){
       game.simAcc = 0;
     }
   } else {
-    // free shoot: variable step is fine here, nothing has to match a drawn line
-    for(let bi=game.bodies.length-1; bi>=0; bi--){
-      const bd = game.bodies[bi];
-      stepBody(bd, dt);
-      bd.trail.push({x:bd.x,y:bd.y}); if(bd.trail.length>36) bd.trail.shift();
-      const r2 = bd.x*bd.x + bd.y*bd.y;
-      if(r2 < (SUN.r*0.9)*(SUN.r*0.9) || r2 > 4000*4000) game.bodies.splice(bi,1);
+    // Free shoot uses frame dt: nothing has to match a drawn line.
+    const sunRemovalRadius = SUN.r * 0.9;
+    const outerRemovalRadius = 4000;
+    for(let i = game.bodies.length - 1; i >= 0; i--){
+      const body = game.bodies[i];
+      stepBody(body, dt);
+      body.trail.push({ x:body.x, y:body.y });
+      if(body.trail.length > 36) body.trail.shift();
+
+      const distanceSquared = body.x * body.x + body.y * body.y;
+      if(distanceSquared < sunRemovalRadius * sunRemovalRadius ||
+         distanceSquared > outerRemovalRadius * outerRemovalRadius){
+        game.bodies.splice(i, 1);
+      }
     }
   }
   syncHint();
