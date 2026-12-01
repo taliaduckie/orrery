@@ -95,28 +95,49 @@ export function launchBody(){
 }
 
 export function tickGame(dt){
-  if(game.winT > 0){ game.winT += dt; if(game.winT > 3.4){ game.winT = 0; if(game.pendingNext){ game.pendingNext = false; advanceLevel(); } } }
+  if(game.winT > 0){
+    game.winT += dt;
+    if(game.winT > 3.4){
+      game.winT = 0;
+      if(game.pendingNext){
+        game.pendingNext = false;
+        advanceLevel();
+      }
+    }
+  }
   if(!game.on) return;
 
   const course = game.course;
   if(course){
     if(game.traceT < 1.4) game.traceT = Math.min(1.4, game.traceT + dt/2.4);
     if(game.comet){
-      game.simAcc += dt*SIM_SPEED;
-      let n = 0;
-      while(game.comet && game.simAcc >= SIM_H && n < 24){
-        game.simAcc -= SIM_H; n++;
-        const c = game.comet;
-        stepBody(c);
-        c.trail.push({x:c.x,y:c.y}); if(c.trail.length>140) c.trail.shift();
-        const gt = course.gates[game.gateIdx];
-        if(gt && Math.hypot(c.x-gt.x, c.y-gt.y) < course.gateR){ gt.hit = true; game.gateIdx++; }
+      game.simAcc += dt * SIM_SPEED;
+      let stepsTaken = 0;
+      while(game.comet && game.simAcc >= SIM_H && stepsTaken < 24){
+        game.simAcc -= SIM_H;
+        stepsTaken++;
+        const comet = game.comet;
+        stepBody(comet);
+        comet.trail.push({ x:comet.x, y:comet.y });
+        if(comet.trail.length > 140) comet.trail.shift();
+
+        const nextGate = course.gates[game.gateIdx];
+        if(nextGate && Math.hypot(comet.x - nextGate.x, comet.y - nextGate.y) < course.gateR){
+          nextGate.hit = true;
+          game.gateIdx++;
+        }
+        // A final gate takes precedence over crash/escape on the same step.
         if(game.gateIdx >= course.gates.length){
           winCourse();
-        } else if(hitsBody(c.x, c.y)){ failRun('crashed'); }
-        else if(escaped(c.x, c.y, c.vx, c.vy, course.outR)){ failRun('lost to space'); }
+        } else if(hitsBody(comet.x, comet.y)){
+          failRun('crashed');
+        } else if(escaped(comet.x, comet.y, comet.vx, comet.vy, course.outR)){
+          failRun('lost to space');
+        }
       }
-    } else game.simAcc = 0;
+    } else {
+      game.simAcc = 0;
+    }
   } else {
     // free shoot: variable step is fine here, nothing has to match a drawn line
     for(let bi=game.bodies.length-1; bi>=0; bi--){
