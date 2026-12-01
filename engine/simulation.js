@@ -86,10 +86,12 @@ export function hitsBody(x,y){
 // fly a candidate through the frozen field, null if it dies or wanders off.
 // SIM_H must match the live run exactly or the drawn line can't actually be followed.
 function flyPath(x,y,vx,vy,steps,outR,turnTarget){
-  const pts=[{x:x,y:y}]; let turned=0, px=x, py=y;
+  const body = { x, y, vx, vy };
+  const pts = [{ x, y }];
+  let turned = 0, px = x, py = y;
   for(let i=0;i<steps;i++){
-    const g=gravityAt(x,y);
-    vx+=g.ax*SIM_H; vy+=g.ay*SIM_H; x+=vx*SIM_H; y+=vy*SIM_H;
+    stepBody(body);
+    const { x, y, vx, vy } = body;
     if(hitsBody(x,y)) return null;
     if(escaped(x,y,vx,vy,outR)) return null;
     turned += Math.abs(Math.atan2(py*x-px*y, px*x+py*y));
