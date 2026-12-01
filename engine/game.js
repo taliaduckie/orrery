@@ -7,7 +7,7 @@
    through a static field, so a moving field would make it unfollowable. */
 import { SUN } from './astro.js';
 import { state, target, game } from './state.js';
-import { SIM_H, SIM_SPEED, LAUNCH, gravityAt, stepBody, hitsBody, escaped, buildCourse } from './simulation.js';
+import { SIM_H, SIM_SPEED, LAUNCH, stepBody, hitsBody, escaped, buildCourse } from './simulation.js';
 import { writeHash, setHint, resetHint, setHintOpacity } from './ui.js';
 
 // harder each time: more looping, tighter rings, less of the path predicted for you
@@ -121,9 +121,7 @@ export function tickGame(dt){
     // free shoot: variable step is fine here, nothing has to match a drawn line
     for(let bi=game.bodies.length-1; bi>=0; bi--){
       const bd = game.bodies[bi];
-      const g = gravityAt(bd.x, bd.y);
-      bd.vx+=g.ax*dt; bd.vy+=g.ay*dt;
-      bd.x+=bd.vx*dt; bd.y+=bd.vy*dt;
+      stepBody(bd, dt);
       bd.trail.push({x:bd.x,y:bd.y}); if(bd.trail.length>36) bd.trail.shift();
       const r2 = bd.x*bd.x + bd.y*bd.y;
       if(r2 < (SUN.r*0.9)*(SUN.r*0.9) || r2 > 4000*4000) game.bodies.splice(bi,1);
