@@ -94,12 +94,22 @@ export function stepBody(body, dt = SIM_H){
 
 // past the boundary and still heading out = gone. no getting dragged back in.
 // has to be directional: the slingshot anchor itself sits outside the last planet.
-export function escaped(x,y,vx,vy,escR){
-  return (x*x+y*y) > escR*escR && (x*vx + y*vy) > 0;
+export function escaped(x, y, vx, vy, escapeRadius){
+  const distanceSquared = x * x + y * y;
+  const outwardMotion = x * vx + y * vy;
+  return distanceSquared > escapeRadius * escapeRadius && outwardMotion > 0;
 }
-export function hitsBody(x,y){
-  if(x*x+y*y < (SUN.r*0.95)*(SUN.r*0.95)) return true;
-  for(const p of PLANETS){ const dx=p.wx-x, dy=p.wy-y; if(dx*dx+dy*dy < (p.r*1.15)*(p.r*1.15)) return true; }
+
+export function hitsBody(x, y){
+  const sunHitRadius = SUN.r * 0.95;
+  if(x * x + y * y < sunHitRadius * sunHitRadius) return true;
+
+  for(const planet of PLANETS){
+    const dx = planet.wx - x;
+    const dy = planet.wy - y;
+    const planetHitRadius = planet.r * 1.15;
+    if(dx * dx + dy * dy < planetHitRadius * planetHitRadius) return true;
+  }
   return false;
 }
 // fly a candidate through the frozen field, null if it dies or wanders off.
