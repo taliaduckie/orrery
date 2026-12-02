@@ -52,7 +52,10 @@ const SITE = {
 
       moons: [
         { name: 'negation taxonomy',    dr: 50, period: 17, e: 0.06, rot: 0.4, href: 'https://docs.google.com/document/d/1bIu_TZ74EtzlIcLg9-SXu6GmK8S7GPPsve7MUjhKLeY/preview', body: 'Ghosting outranks gaslighting; honesty and politeness are orthogonal.' },
-        { name: 'gricean classifier',   dr: 74, period: 25, e: 0.12, rot: 2.1, href: 'https://github.com/taliaduckie/grice-maxim-classifier', body: 'A roberta-base model fine-tuned to classify utterances by which Gricean maxim they violate (quality, quantity, relevance, manner).' },
+        { name: 'gricean classifier',   dr: 74, period: 25, e: 0.12, rot: 2.1, links: [
+          { label: 'benchmark audit', href: 'https://github.com/taliaduckie/grice-maxim-classifier/blob/master/results/foundation_report.md' },
+          { label: 'code', href: 'https://github.com/taliaduckie/grice-maxim-classifier' }
+        ], body: 'A roberta-base model fine-tuned to classify utterances by which Gricean maxim they violate (quality, quantity, relevance, manner).' },
         { name: 'irony and projection', dr: 96, period: 34, e: 0.08, rot: 4.0, href: '#', body: 'Some of my undergraduate work focused on irony and presupposition projection: how ironic speech deliberately violates cooperative norms to communicate more than what’s said, and how certain presupposed content survives embedding under negation and conditionals irrespective of context.' }
       ]
     },
