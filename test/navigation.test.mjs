@@ -1,9 +1,9 @@
 /* Router and keyboard integration tests. env.mjs supplies a small simulated DOM. */
-import { windowDispatch } from './env.mjs';
+import { el, windowDispatch } from './env.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PLANETS } from '../engine/astro.js';
-import { state } from '../engine/state.js';
+import { state, game } from '../engine/state.js';
 import { moonOpen } from '../engine/ui.js';
 
 test('malformed URL fragments do not stop boot or subsequent navigation', async () => {
@@ -41,4 +41,24 @@ test('malformed URL fragments do not stop boot or subsequent navigation', async 
   windowDispatch('keydown', { key: 'Escape' });
   assert.equal(location.hash, '');
   assert.equal(state.mode, 'system');
+});
+
+test('project index and comet controls are available after boot', () => {
+  const index = el('project-index');
+  const play = el('play-comet');
+  const outline = el('a11y');
+  assert.equal(el('site-tools').hidden, false);
+  index.dispatch('click');
+  assert.equal(index.getAttribute('aria-expanded'), 'true');
+  assert.ok(outline.classList.contains('index-open'));
+  windowDispatch('keydown', { key: 'Escape' });
+  assert.equal(index.getAttribute('aria-expanded'), 'false');
+  assert.ok(!outline.classList.contains('index-open'));
+
+  play.dispatch('click');
+  assert.equal(game.on, true);
+  assert.equal(play.textContent, 'Exit comet');
+  play.dispatch('click');
+  assert.equal(game.on, false);
+  assert.equal(play.textContent, 'Play comet');
 });

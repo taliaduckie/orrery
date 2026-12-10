@@ -265,7 +265,8 @@ button:focus-visible{
 
 /* A sighted keyboard user can land on the same text links a screen reader
    exposes. Reveal the outline while one of its links has focus. */
-#a11y:focus-within {
+#a11y:focus-within,
+#a11y.index-open {
   position: fixed !important;
   inset: 0;
   z-index: 100;
@@ -281,4 +282,30 @@ button:focus-visible{
   color: #f4e9dd;
   user-select: text;
 }
-#a11y:focus-within a { color: #f1aa72; }
+#a11y:focus-within a, #a11y.index-open a { color: #f1aa72; }
+
+#site-tools {
+  position: fixed;
+  z-index: 110;
+  left: max(0.75rem, env(safe-area-inset-left));
+  bottom: max(2.75rem, calc(env(safe-area-inset-bottom) + 2.75rem));
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+#site-tools[hidden] { display: none; }
+#site-tools button {
+  min-height: 44px;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid #8a778f;
+  border-radius: 0.3rem;
+  background: #17121e;
+  color: #f4e9dd;
+  font: inherit;
+  cursor: pointer;
+}
+#site-tools button:focus-visible {
+  outline: 2px solid #f1aa72;
+  outline-offset: 2px;
+}
+#a11y.index-open { padding-bottom: 8rem; }

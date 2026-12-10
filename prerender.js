@@ -9,8 +9,8 @@ const a11yOutline = require('./a11y.js');
 const h = a11yOutline(SITE);
 
 let html = fs.readFileSync('index.html', 'utf8');
-const marker = /<main id="a11y" class="sr-only">[\s\S]*?<\/main>/;
+const marker = /(<main id="a11y"[^>]*>)[\s\S]*?<\/main>/;
 if (!marker.test(html)) { console.error('prerender: #a11y marker not found in index.html'); process.exit(1); }
-html = html.replace(marker, '<main id="a11y" class="sr-only">' + h + '</main>');
+html = html.replace(marker, (_, openingTag) => openingTag + h + '</main>');
 fs.writeFileSync('index.html', html);
 console.log('prerendered a11y outline into index.html (' + h.length + ' chars)');

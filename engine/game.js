@@ -71,12 +71,14 @@ export function enterGame(){
   if(game.course) lookAtCourse();
   game.lastHint = courseHint(); setHint(game.lastHint);
   setHintOpacity('0.85');
+  document.getElementById('play-comet').textContent = 'Exit comet';
 }
 export function exitGame(){
   game.on = false; game.bodies.length = 0; game.aim = null; game.aiming = false;
   game.course = null; game.comet = null; game.runMsg = ''; game.lastHint = '';
   game.pendingNext = false; game.winT = 0; game.freeShoot = false; game.savedCourse = null;
   lookAtSystem();
+  document.getElementById('play-comet').textContent = 'Play comet';
   resetHint();
   setHintOpacity(state.mode==='system' ? '0.7' : '0');
 }

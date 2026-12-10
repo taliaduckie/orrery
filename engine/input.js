@@ -117,6 +117,33 @@ let konamiIdx = 0;
 let typed = '';   // friendlier secret: just type "comet"
 
 export function installInput(){
+  const tools = document.getElementById('site-tools');
+  const indexButton = document.getElementById('project-index');
+  const playButton = document.getElementById('play-comet');
+  const outline = document.getElementById('a11y');
+
+  function setIndex(open){
+    if(open && game.on) exitGame();
+    indexButton.setAttribute('aria-expanded', String(open));
+    indexButton.textContent = open ? 'Close text index' : 'Text index';
+    if(open){
+      outline.classList.add('index-open');
+      outline.focus();
+    } else {
+      outline.classList.remove('index-open');
+      indexButton.focus();
+    }
+  }
+  indexButton.addEventListener('click', () => setIndex(!outline.classList.contains('index-open')));
+  playButton.addEventListener('click', () => {
+    if(outline.classList.contains('index-open')){
+      setIndex(false);
+      playButton.focus();
+    }
+    game.on ? exitGame() : enterGame();
+  });
+  tools.hidden = false;
+
   canvas.addEventListener('pointermove', e=>{
     if(game.on){
       if(e.pointerType==='mouse') onMouseMove(e.clientX, e.clientY);
@@ -176,6 +203,7 @@ export function installInput(){
   window.addEventListener('keydown', e=>{
     if(game.on && (e.key==='f' || e.key==='F')){ toggleFree(); return; }
     if(e.key==='Escape'){
+      if(outline.classList.contains('index-open')){ setIndex(false); return; }
       if(game.on){ exitGame(); return; }
       if(moonOpen()) writeHash(state.focused?state.focused.slug:'');
       else if(aboutOpen()) writeHash('');
@@ -184,6 +212,7 @@ export function installInput(){
   });
 
   window.addEventListener('keydown', e=>{
+    if(outline.classList.contains('index-open')) return;
     const k = e.key.toLowerCase();
     if(k === KONAMI[konamiIdx]){
       if(++konamiIdx === KONAMI.length){ konamiIdx = 0; game.on ? exitGame() : enterGame(); }
@@ -193,7 +222,7 @@ export function installInput(){
   });
 
   window.addEventListener('keydown', e=>{
-    if(e.key.length !== 1) return;
+    if(outline.classList.contains('index-open') || e.key.length !== 1) return;
     typed = (typed + e.key.toLowerCase()).slice(-5);
     if(typed === 'comet'){ typed = ''; game.on ? exitGame() : enterGame(); }
   });

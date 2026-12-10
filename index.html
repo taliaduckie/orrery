@@ -31,7 +31,11 @@
   <canvas id="comet" aria-hidden="true"></canvas>
 
   <!-- text layer for search engines & screen readers (the orrery is canvas-only); built from content.js -->
-  <main id="a11y" class="sr-only"></main>
+  <nav id="site-tools" aria-label="Site tools" hidden>
+    <button id="project-index" type="button" aria-controls="a11y" aria-expanded="false">Text index</button>
+    <button id="play-comet" type="button" aria-controls="stage">Play comet</button>
+  </nav>
+  <main id="a11y" class="sr-only" tabindex="-1"></main>
   <noscript>
     <div class="noscript">
       <h1>Talia Honikman</h1>
